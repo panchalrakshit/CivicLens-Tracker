@@ -1,0 +1,9 @@
+# Lightweight ML path (works on any student laptop):
+scikit-learn==1.6.0
+joblib==1.4.2
+numpy==2.2.0
+Pillow==11.0.0
+
+# Optional deep-learning path (transfer learning, much larger download):
+# torch
+# torchvision

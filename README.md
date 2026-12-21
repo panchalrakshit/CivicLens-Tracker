@@ -1,0 +1,151 @@
+# 🔭 CivicLens Ahmedabad
+
+**AI-based civic issue detection & complaint management** — MCA final-semester project.
+
+A citizen uploads a street photo → CivicLens classifies the issue
+(**pothole / garbage / waterlogging / broken streetlight / other**), estimates
+**severity (1–5)**, pins it on an **Ahmedabad map**, drafts a formal **complaint
+to the Ahmedabad Municipal Corporation**, and tracks it through
+**pending → in progress → resolved** on a dashboard with charts, filters and search.
+
+> **Honesty note:** the app runs end-to-end immediately using a clearly-labelled
+> *heuristic baseline* classifier. Real accuracy comes from training the included
+> ML pipeline on labelled photos (`ml/train.py`, see `data/README.md`). No accuracy
+> number is claimed anywhere until `ml/evaluate.py` measures it on held-out data.
+> Seeded dashboard reports are marked **DEMO** and can be cleared in one click.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Citizen] -->|photo + location| FE[React + Vite frontend]
+    FE -->|REST /api| BE[FastAPI backend]
+    BE --> ML[ML inference<br/>trained model or heuristic baseline]
+    BE --> DB[(SQLite)]
+    BE --> UP[Local uploads/]
+    FE --> MAP[Leaflet + OpenStreetMap]
+    TRAIN[ml/train.py] -->|model.joblib / model.pt| ML
+    DATA[data/train + data/val] --> TRAIN
+```
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, Vite, Leaflet/OpenStreetMap, custom design system (dark/light, responsive) |
+| Backend | Python 3.12, FastAPI, SQLAlchemy, SQLite, Pillow |
+| ML | scikit-learn RandomForest (lightweight) or PyTorch MobileNetV2 transfer learning |
+| Quality | pytest API tests, Vite production build, evaluation script with confusion matrix |
+
+## Quick start
+
+### Backend (terminal 1)
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+API docs: http://localhost:8000/docs
+
+### Frontend (terminal 2)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 (Vite proxies `/api` and `/uploads` to the backend).
+
+### Docker (optional)
+
+```bash
+docker compose up
+```
+
+## Train the real model
+
+1. Collect/label photos into `data/train/<class>/` and `data/val/<class>/`
+   (full guide: [`data/README.md`](data/README.md)).
+2. Train + evaluate:
+
+```bash
+pip install -r ml/requirements-ml.txt
+python ml/train.py            # sklearn RandomForest -> ml/models/model.joblib
+python ml/evaluate.py         # accuracy, confusion matrix, classification report
+# or deep learning (needs torch + torchvision):
+python ml/train.py --torch --epochs 15
+```
+
+The backend automatically uses the trained model when present and reports
+`model_source` in every prediction, so baseline vs trained is never ambiguous.
+
+## API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Service status + class list |
+| POST | `/api/predict` | Classify one image (multipart `file`) |
+| POST | `/api/reports` | Create report (image + title/area/lat/lng/description) |
+| GET | `/api/reports` | List; filters `category`, `status`, `search`, `min_severity` |
+| GET | `/api/reports/{id}` | Report detail |
+| PATCH | `/api/reports/{id}` | Update status/title/description/area |
+| DELETE | `/api/reports/{id}` | Delete report + image |
+| DELETE | `/api/reports/demo` | Clear seeded demo reports |
+| GET | `/api/stats` | Totals by category/status/severity |
+
+Image rules: JPEG/PNG/WebP only, max 8 MB (configurable), content verified with Pillow.
+
+## Severity scoring
+
+Explainable by design (`backend/app/severity.py`): base severity per class
+(waterlogging 4, pothole/streetlight 3, garbage 2, other 1) **+1** if model
+confidence ≥ 0.85 **+1** if the affected-area heuristic is large, clamped to 1–5.
+
+## Tests
+
+See [`TESTING.md`](TESTING.md) for exact commands and recorded results.
+
+```bash
+cd backend && pip install -r requirements-dev.txt && python -m pytest tests -q
+cd frontend && npm run build
+```
+
+## Screenshots
+
+_Add before final submission:_ dashboard, report-with-AI-result, map view,
+report detail with complaint draft. (Run the app, screenshot each screen,
+save under `docs/screenshots/` and link them here.)
+
+## Viva talking points
+
+- **Why classification + severity?** Detection alone doesn't prioritise;
+  severity turns a photo into a triage decision authorities can act on.
+- **Why an "other/normal" class?** Without it, every clean street is forced
+  into an issue category — false alarms destroy trust.
+- **Baseline vs trained model:** the heuristic baseline keeps the system
+  demoable before data collection; `model_source` makes the distinction
+  transparent, and the training/evaluation pipeline is fully implemented.
+- **Honest evaluation:** accuracy is only quoted from `ml/evaluate.py` on a
+  held-out validation set, with a confusion matrix to discuss failure modes
+  (e.g. dark pothole vs waterlogging at night).
+- **Limitations:** single-label classification (one dominant issue per photo),
+  severity is a rule-based estimate, no direct AMC system integration — the
+  complaint is a draft for official channels, dataset size/quality bounds accuracy.
+
+## Project structure
+
+```
+backend/    FastAPI app (app/), pytest suite (tests/)
+frontend/   React + Vite UI (src/App.jsx, components/)
+ml/         train.py, evaluate.py, models/
+data/       train/ val/ image folders + dataset guide
+docs/       SYNOPSIS.md
+uploads/    user-uploaded report photos (git-ignored)
+```
+
+Synopsis: [`docs/SYNOPSIS.md`](docs/SYNOPSIS.md) · Dataset guide: [`data/README.md`](data/README.md)

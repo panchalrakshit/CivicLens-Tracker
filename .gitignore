@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Local data & uploads (keep folder structure only)
+*.db
+uploads/*
+!uploads/.gitkeep
+
+# Trained model weights (large; train locally — see ml/train.py)
+ml/models/*.pt
+ml/models/*.joblib
+
+# Dataset images (large; keep README + folder structure)
+data/train/**/*.jpg
+data/train/**/*.jpeg
+data/train/**/*.png
+data/train/**/*.webp
+data/val/**/*.jpg
+data/val/**/*.jpeg
+data/val/**/*.png
+data/val/**/*.webp
+
+# Env / secrets
+.env
+*.env.local
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
