@@ -59,6 +59,36 @@ reported or resolved in an area.
 Python, FastAPI, SQLite/SQLAlchemy, scikit-learn / PyTorch (MobileNetV2),
 React + Vite, Leaflet/OpenStreetMap, REST APIs, Git/GitHub.
 
+## Comparison with existing systems
+
+Civic issue reporting already exists in practice. The contribution of
+CivicLens is not digitising complaint submission — it is adding AI-based
+classification and prioritisation on top of it.
+
+| Feature | AMC Seva (Ahmedabad 311) | Swachhata-MoHUA | SeeClickFix | **CivicLens Ahmedabad** |
+|---|---|---|---|---|
+| Operator | Ahmedabad Municipal Corporation | Govt. of India (MoHUA) | CivicPlus (used by cities abroad) | This project |
+| Report with photo | Yes | Yes | Yes | Yes |
+| Location capture | GPS | GPS + landmark | Map pin / address | Map click, pin drag, place search, GPS |
+| Category selection | Manual (citizen picks) | Manual (fixed sanitation categories) | Manual (citizen picks) | **Automatic — AI classifies the photo** |
+| AI confidence shown | No | No | No | **Yes, with per-class probabilities** |
+| Severity / priority score | No | No | No | **Yes, explainable 1–5 score** |
+| Formal complaint draft | No | No | No | **Auto-generated, copy/download** |
+| Status tracking | Yes | Yes (push updates) | Yes | Yes (pending / in progress / resolved) |
+| Analytics dashboard | Internal to AMC | Internal to authorities | Internal to city | **Built in: category, status, severity charts + map** |
+| Direct routing to officials | Yes | Yes (ward inspector) | Yes | No — draft for citizen to submit via official channels |
+
+**Research gap / justification:** Existing systems require the citizen to
+correctly identify and categorise the problem, and treat every complaint as
+equally urgent. Mis-categorisation causes wrong routing and delays, and
+without prioritisation, minor issues can be handled before dangerous ones
+(e.g. a deep pothole on a main road). CivicLens addresses this by
+automatically classifying the issue from the photograph, estimating its
+severity, and presenting authorities with a prioritised, map-based view.
+AMC's own move towards an AI-powered, photo-based complaint system
+(reported in 2026) validates that this direction is where civic grievance
+handling is heading.
+
 ## Expected outcome
 
 A working web application where a citizen can report a civic issue in under a
