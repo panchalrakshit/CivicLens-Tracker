@@ -8,11 +8,16 @@ A citizen uploads a street photo → CivicLens classifies the issue
 to the Ahmedabad Municipal Corporation**, and tracks it through
 **pending → in progress → resolved** on a dashboard with charts, filters and search.
 
-> **Honesty note:** the app runs end-to-end immediately using a clearly-labelled
-> *heuristic baseline* classifier. Real accuracy comes from training the included
-> ML pipeline on labelled photos (`ml/train.py`, see `data/README.md`). No accuracy
-> number is claimed anywhere until `ml/evaluate.py` measures it on held-out data.
-> Seeded dashboard reports are marked **DEMO** and can be cleared in one click.
+> **Honesty note:** a trained model now exists for 3 of 5 classes
+> (`pothole`, `garbage`, `other`) — **91% accuracy on 300 held-out public
+> images** (see [`docs/MODEL_RESULTS.md`](docs/MODEL_RESULTS.md) for the full
+> report and important caveats: public non-Ahmedabad data, possible
+> source-style leakage). No openly-licensed public dataset was found for
+> `waterlogging` / `broken_streetlight`, so those classes await local photo
+> collection; until a trained model file is present the app falls back to a
+> clearly-labelled *heuristic baseline*. Every prediction reports its
+> `model_source`. Seeded dashboard reports are marked **DEMO** and can be
+> cleared in one click.
 
 ## Architecture
 
@@ -92,17 +97,30 @@ docker compose up
 
 ## Train the real model
 
-1. Collect/label photos into `data/train/<class>/` and `data/val/<class>/`
-   (full guide: [`data/README.md`](data/README.md)).
-2. Train + evaluate:
+Bootstrap dataset (public, licensed — provenance in
+[`data/SOURCES.md`](data/SOURCES.md)), then train + evaluate.
+**Windows PowerShell** (project root):
 
-```bash
-pip install -r ml/requirements-ml.txt
-python ml/train.py            # sklearn RandomForest -> ml/models/model.joblib
-python ml/evaluate.py         # accuracy, confusion matrix, classification report
-# or deep learning (needs torch + torchvision):
-python ml/train.py --torch --epochs 15
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r ml\requirements-ml.txt
+py ml\download_dataset.py     # Kaggle (MIT) + Zenodo (CC BY 4.0), ~1 GB cached
+py ml\train.py                # sklearn RandomForest -> ml/models/model.joblib
+py ml\evaluate.py             # accuracy, confusion matrix, classification report
 ```
+
+**Mac / Linux:** same with `python3` and `source .venv/bin/activate`, and
+forward slashes in paths. Optional deep learning (needs torch + torchvision):
+`python ml/train.py --torch --epochs 15`.
+
+Current measured result: **91% accuracy** (macro F1 0.91) on 300 held-out
+public images across pothole/garbage/other — read the caveats in
+[`docs/MODEL_RESULTS.md`](docs/MODEL_RESULTS.md) before quoting it.
+Adding your own Ahmedabad photos (especially waterlogging and
+broken streetlights) into `data/train/<class>/` + `data/val/<class>/`
+and re-running train/evaluate is the next improvement step
+(guide: [`data/README.md`](data/README.md)).
 
 The backend automatically uses the trained model when present and reports
 `model_source` in every prediction, so baseline vs trained is never ambiguous.

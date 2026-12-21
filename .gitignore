@@ -36,3 +36,6 @@ data/val/**/*.webp
 .DS_Store
 .idea/
 .vscode/
+
+# Downloaded dataset cache (large zips; re-download with ml/download_dataset.py)
+.dataset-cache/

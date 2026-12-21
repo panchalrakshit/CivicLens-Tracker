@@ -1,0 +1,18 @@
+{
+  "seed": 42,
+  "cap_per_class": 500,
+  "classes": {
+    "pothole": {
+      "train": 400,
+      "val": 100
+    },
+    "garbage": {
+      "train": 400,
+      "val": 100
+    },
+    "other": {
+      "train": 400,
+      "val": 100
+    }
+  }
+}

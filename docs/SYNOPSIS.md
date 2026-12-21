@@ -89,6 +89,23 @@ AMC's own move towards an AI-powered, photo-based complaint system
 (reported in 2026) validates that this direction is where civic grievance
 handling is heading.
 
+## Current results (measured, December 2026)
+
+A bootstrap model was trained on 1,500 openly-licensed public images
+(Kaggle Road Issues Detection Dataset, MIT; Zenodo Normal-Pothole-dataset,
+CC BY 4.0 — provenance in `data/SOURCES.md`), 500 per class with an 80/20
+stratified split. The scikit-learn RandomForest classifier covers three of
+the five categories — **pothole, garbage and other** — because no
+openly-licensed public dataset was found for waterlogging or broken
+streetlights; those classes remain available for manual correction pending
+local photo collection. On 300 held-out validation images it measured
+**91% accuracy (macro F1 0.91)**: pothole P/R/F1 1.00/1.00/1.00, garbage
+0.86/0.87/0.87, other 0.87/0.86/0.86, with garbage↔other as the main
+confusion. These numbers come from public, non-Ahmedabad data with possible
+source-style leakage between class datasets, so they are an upper bound for
+the bootstrap setup, not a field-accuracy claim; re-measurement on locally
+collected Ahmedabad photos is planned. Full detail: `docs/MODEL_RESULTS.md`.
+
 ## Expected outcome
 
 A working web application where a citizen can report a civic issue in under a

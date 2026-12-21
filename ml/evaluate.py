@@ -49,6 +49,8 @@ def main():
     }
     out = ROOT / "ml" / "models" / "evaluation.json"
     out.write_text(json.dumps(result, indent=2))
+    # Committed copy next to the ML scripts (model weights stay gitignored).
+    (ROOT / "ml" / "evaluation.json").write_text(json.dumps(result, indent=2))
     print(classification_report(y_true, y_pred, labels=labels, zero_division=0))
     print("Confusion matrix (rows=true, cols=predicted), labels:", labels)
     for row in matrix:
