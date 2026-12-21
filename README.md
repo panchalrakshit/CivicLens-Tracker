@@ -41,23 +41,46 @@ flowchart LR
 
 ### Backend (terminal 1)
 
-```bash
+**Windows (PowerShell)** — note: `python3` and `source` are Mac/Linux
+commands and do not work in PowerShell; use `py` and the `.ps1` activator:
+
+```powershell
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-API docs: http://localhost:8000/docs
+If PowerShell blocks the activation script, run
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` once, then
+activate again. Activation can also be skipped entirely by calling
+`.\.venv\Scripts\python.exe -m pip install -r requirements.txt` and
+`.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000`.
 
-### Frontend (terminal 2)
+**Mac / Linux:**
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+API docs: http://localhost:8000/docs (the root path `/` intentionally
+returns 404; use `/docs` or `/api/health`).
+
+### Frontend (terminal 2, keep the backend terminal open)
 
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
+
+On Windows, if `npm` is not recognised, install Node.js LTS from
+nodejs.org, then close and reopen PowerShell before retrying.
 
 Open http://localhost:5173 (Vite proxies `/api` and `/uploads` to the backend).
 

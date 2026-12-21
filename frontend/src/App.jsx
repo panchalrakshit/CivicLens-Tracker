@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api.js';
 import MapView from './components/MapView.jsx';
+import LocationPicker from './components/LocationPicker.jsx';
 import { BarChart, CATEGORY_META, Donut, SeverityBadge } from './components/Charts.jsx';
 
 const STATUSES = ['pending', 'in_progress', 'resolved'];
@@ -222,17 +223,6 @@ function ReportForm({ push, onDone }) {
     finally { setBusy(''); }
   }
 
-  function useLocation() {
-    if (!navigator.geolocation) { push('Geolocation is not supported by this browser.', 'error'); return; }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setForm((f) => ({ ...f, latitude: pos.coords.latitude.toFixed(6), longitude: pos.coords.longitude.toFixed(6) }));
-        push('Location captured 📍');
-      },
-      () => push('Could not get your location. Enter coordinates manually.', 'error'),
-    );
-  }
-
   async function submit(e) {
     e.preventDefault();
     if (!file) { push('Please add a photo first.', 'error'); return; }
@@ -271,13 +261,13 @@ function ReportForm({ push, onDone }) {
         <label>Description<textarea rows="3" value={form.description}
           placeholder="Anything the authorities should know…"
           onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-        <div className="grid-2 tight">
-          <label>Latitude<input inputMode="decimal" value={form.latitude} placeholder="23.0225"
-            onChange={(e) => setForm({ ...form, latitude: e.target.value })} /></label>
-          <label>Longitude<input inputMode="decimal" value={form.longitude} placeholder="72.5714"
-            onChange={(e) => setForm({ ...form, longitude: e.target.value })} /></label>
-        </div>
-        <button type="button" className="btn ghost" onClick={useLocation}>📍 Use my current location</button>
+        <LocationPicker
+          latitude={form.latitude}
+          longitude={form.longitude}
+          push={push}
+          onChange={({ latitude, longitude, area }) =>
+            setForm((f) => ({ ...f, latitude, longitude, area: area || f.area }))}
+        />
         {prediction && (
           <label>Correct the category if AI got it wrong
             <select value={form.category_override} onChange={(e) => setForm({ ...form, category_override: e.target.value })}>
