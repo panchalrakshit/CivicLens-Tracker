@@ -2,6 +2,11 @@
 
 **AI-based civic issue detection & complaint management** — MCA final-semester project.
 
+🌐 **Live demo:** https://civiclens-frontend-sz0u.onrender.com
+(backend API: https://civiclens-backend-ueeo.onrender.com — free tier, so
+the first load after a break can take ~1 minute to wake; data resets on
+redeploy. See [`DEPLOY.md`](DEPLOY.md).)
+
 A citizen uploads a street photo → CivicLens classifies the issue
 (**pothole / garbage / waterlogging / broken streetlight / other**), estimates
 **severity (1–5)**, pins it on an **Ahmedabad map**, drafts a formal **complaint

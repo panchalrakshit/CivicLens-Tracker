@@ -10,7 +10,7 @@ services:
       - key: PYTHON_VERSION
         value: "3.12.7"
       - key: CORS_ORIGINS
-        value: https://civiclens-frontend.onrender.com,http://localhost:5173
+        value: https://civiclens-frontend-sz0u.onrender.com,http://localhost:5173
 
   - type: web
     name: civiclens-frontend
@@ -20,7 +20,7 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_BASE
-        value: https://civiclens-backend.onrender.com
+        value: https://civiclens-backend-ueeo.onrender.com
     routes:
       - type: rewrite
         source: /*
