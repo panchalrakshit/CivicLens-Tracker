@@ -19,7 +19,14 @@ from app.main import app
 
 @pytest.fixture(scope="module")
 def client():
+    """Authenticated as the seeded authority admin by default, so the
+    pre-auth API tests exercise the admin side. Auth-specific tests use
+    fresh TestClients / explicit headers for citizen and guest cases."""
     with TestClient(app) as c:
+        r = c.post("/api/auth/admin-login",
+                   json={"identifier": "admin", "password": "CivicLens@2026"})
+        assert r.status_code == 200, r.text
+        c.headers["Authorization"] = f"Bearer {r.json()['token']}"
         yield c
 
 

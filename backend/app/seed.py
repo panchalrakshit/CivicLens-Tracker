@@ -3,7 +3,7 @@ Every row has is_demo=True and can be removed with DELETE /api/reports/demo
 (or the "Clear demo data" button in the UI)."""
 
 from .complaint import draft_complaint
-from .models import Report
+from .models import Comment, Report, StatusHistory, Support
 
 DEMO = [
     ("Large pothole near CG Road junction", "pothole", 0.91, 5, "pending",
@@ -28,13 +28,24 @@ DEMO = [
 def seed_demo(db) -> int:
     if db.query(Report).count() > 0:
         return 0
-    for title, cat, conf, sev, status, lat, lng, area in DEMO:
-        db.add(Report(
+    for idx, (title, cat, conf, sev, status, lat, lng, area) in enumerate(DEMO):
+        report = Report(
             title=title, description="Demo report seeded for presentation. Not a real complaint.",
             category=cat, confidence=conf, severity=sev, status=status,
             latitude=lat, longitude=lng, area=area, image_path="",
+            reporter_name="Demo citizen",
             complaint_text=draft_complaint(cat, sev, area, lat, lng),
             model_source="demo-seed", is_demo=True,
-        ))
+        )
+        db.add(report)
+        db.flush()
+        db.add(StatusHistory(report_id=report.id, from_status="", to_status=status,
+                             note="Demo seed"))
+        # Demo social proof so the citizen feed is not empty (clearly demo data).
+        for n in range(max(0, 6 - idx)):
+            db.add(Support(report_id=report.id, device_token=f"demo-device-{idx}-{n}"))
+        if idx < 3:
+            db.add(Comment(report_id=report.id, author_name="Demo citizen",
+                           body="I see this too — please fix soon. (Demo comment)"))
     db.commit()
     return len(DEMO)

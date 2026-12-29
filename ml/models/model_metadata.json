@@ -1,0 +1,15 @@
+{
+  "model": "sklearn-random-forest",
+  "train_counts": {
+    "pothole": 400,
+    "garbage": 400,
+    "waterlogging": 0,
+    "broken_streetlight": 0,
+    "other": 400
+  },
+  "classes": [
+    "garbage",
+    "other",
+    "pothole"
+  ]
+}

@@ -26,8 +26,14 @@ reported or resolved in an area.
    on an interactive map of Ahmedabad.
 4. Generate a ready-to-submit complaint draft addressed to the Ahmedabad
    Municipal Corporation from the detected issue, location and severity.
-5. Provide a dashboard with status tracking (pending → in progress →
-   resolved), filtering, search and statistics for authorities and citizens.
+5. Provide two sides separated by login and role: a social-media-style
+   citizen side (citizen account login, guest browsing, issue feed + map,
+   easy reporting, "I see this too" support, comments, My Reports
+   tracking — no dashboard) and an authority side (secret admin login
+   from the same login screen; dashboard with priority queue, analytics,
+   triage and CSV export, enforced server-side) with status tracking
+   (Reported → In progress → Resolved), presented as a mobile app
+   (installable PWA).
 
 ## Modules
 
@@ -44,6 +50,15 @@ reported or resolved in an area.
    copy/download.
 6. **Dashboard & analytics module** — category/status/severity charts and
    summary statistics.
+7. **Authentication & mobile app module** — citizen registration/login
+   (email or mobile, PBKDF2-hashed passwords, signed tokens), secret
+   authority login with server-side role enforcement, guest browsing,
+   and a mobile-first PWA shell (bottom tab bar, installable, offline
+   app shell).
+8. **Triage module (v2)** — duplicate/nearby-report detection, priority
+   queue with SLA ageing and overdue flags, area/ward analytics and
+   hotspots, status-change history, CSV export, image-quality warnings,
+   offline draft saving, and admin sort/filter triage.
 
 ## Scope
 

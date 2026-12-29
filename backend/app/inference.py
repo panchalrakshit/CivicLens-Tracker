@@ -133,6 +133,27 @@ def _try_sklearn(image_bytes: bytes):
     return {c: float(p) for c, p in zip(bundle["classes"], probs)}, "sklearn-random-forest"
 
 
+def image_quality(img: Image.Image) -> dict:
+    """Cheap, explainable photo checks shown before submit (never blocking)."""
+    w, h = img.size
+    small = img.convert("L").resize((96, 96))
+    px = list(small.getdata())
+    brightness = sum(px) / len(px) / 255 if px else 0.0
+    diffs = [abs(px[y * 96 + x] - px[y * 96 + x + 1]) for y in range(96) for x in range(95)]
+    blur = round((sum(diffs) / len(diffs)) / 255, 4) if diffs else 0.0
+    warnings = []
+    if min(w, h) < 240:
+        warnings.append("Photo is small/low-resolution — move closer for a clearer result.")
+    if brightness < 0.12:
+        warnings.append("Photo is very dark — use flash or better light if safe.")
+    elif brightness > 0.93:
+        warnings.append("Photo looks overexposed — avoid direct glare.")
+    if blur < 0.012:
+        warnings.append("Photo may be blurry or featureless — hold steady and refocus.")
+    return {"width": w, "height": h, "brightness": round(brightness, 3),
+            "blur_score": blur, "warnings": warnings}
+
+
 def predict(image_bytes: bytes) -> dict:
     img = Image.open(io.BytesIO(image_bytes))
     img.verify()
@@ -155,6 +176,9 @@ def predict(image_bytes: bytes) -> dict:
         probs, evidence, area_fraction = _heuristic(img)
         source = "heuristic-baseline"
 
+    probs = {c: max(0.0, float(probs.get(c, 0.0))) for c in CLASSES}
+    total = sum(probs.values()) or 1.0
+    probs = {c: v / total for c, v in probs.items()}
     category = max(probs, key=probs.get)
     confidence = round(float(probs[category]), 4)
     return {
@@ -164,4 +188,5 @@ def predict(image_bytes: bytes) -> dict:
         "model_source": source,
         "probabilities": {c: round(float(probs.get(c, 0.0)), 4) for c in CLASSES},
         "evidence": evidence,
+        "quality": image_quality(img),
     }

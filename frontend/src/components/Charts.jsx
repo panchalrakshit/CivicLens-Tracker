@@ -1,9 +1,9 @@
 export const CATEGORY_META = {
-  pothole: { label: 'Pothole', icon: '🕳️', color: '#f59e0b' },
-  garbage: { label: 'Garbage', icon: '🗑️', color: '#22c55e' },
-  waterlogging: { label: 'Waterlogging', icon: '🌊', color: '#3b82f6' },
-  broken_streetlight: { label: 'Broken Streetlight', icon: '💡', color: '#a855f7' },
-  other: { label: 'Other / Normal', icon: '✅', color: '#94a3b8' },
+  pothole: { label: 'Pothole', icon: '🕳️', color: '#E8321E' },
+  garbage: { label: 'Garbage', icon: '🗑️', color: '#009E7E' },
+  waterlogging: { label: 'Waterlogging', icon: '🌊', color: '#245BFF' },
+  broken_streetlight: { label: 'Broken Streetlight', icon: '💡', color: '#F59E0B' },
+  other: { label: 'Other / Normal', icon: '✅', color: '#626A73' },
 };
 
 export function BarChart({ data, colorFor }) {
@@ -30,17 +30,17 @@ export function BarChart({ data, colorFor }) {
 export function Donut({ data }) {
   const entries = Object.entries(data || {}).filter(([, v]) => v > 0);
   const total = entries.reduce((s, [, v]) => s + v, 0) || 1;
-  const colors = { pending: '#f59e0b', in_progress: '#3b82f6', resolved: '#22c55e' };
+  const colors = { pending: '#F59E0B', in_progress: '#245BFF', resolved: '#009E7E' };
   let acc = 0;
   const segments = entries.map(([key, value]) => {
     const start = (acc / total) * 360;
     acc += value;
     const end = (acc / total) * 360;
-    return `${colors[key] || '#94a3b8'} ${start}deg ${end}deg`;
+    return `${colors[key] || '#626A73'} ${start}deg ${end}deg`;
   });
   return (
     <div className="donut-wrap">
-      <div className="donut" style={{ background: `conic-gradient(${segments.join(', ') || '#e2e8f0 0deg 360deg'})` }}>
+      <div className="donut" style={{ background: `conic-gradient(${segments.join(', ') || '#D9DCD4 0deg 360deg'})` }}>
         <div className="donut-hole">{total === 1 && entries.length === 0 ? 0 : total}<small>reports</small></div>
       </div>
       <ul className="legend">
@@ -54,6 +54,7 @@ export function Donut({ data }) {
 }
 
 export function SeverityBadge({ severity }) {
+  severity = Math.min(5, Math.max(1, Math.round(Number(severity) || 1)));
   return (
     <span className={`sev sev-${severity}`} title={`Severity ${severity} of 5`}>
       {'●'.repeat(severity)}{'○'.repeat(5 - severity)} {severity}/5
