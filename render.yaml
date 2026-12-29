@@ -9,6 +9,12 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.7"
+      # Persistent Postgres: accounts/reports survive redeploys.
+      # (SQLite on the free instance filesystem is wiped on redeploy.)
+      - key: DATABASE_URL
+        fromDatabase:
+          name: civiclens-db
+          property: connectionString
       - key: CORS_ORIGINS
         value: https://civiclens-frontend-sz0u.onrender.com,http://localhost:5173
 
@@ -25,3 +31,12 @@ services:
       - type: rewrite
         source: /*
         destination: /index.html
+
+databases:
+  # Free Render Postgres: 1 GB, one per workspace, EXPIRES 30 days after
+  # creation (14-day grace to upgrade, then deleted, no backups).
+  # For truly permanent free data use Neon/Supabase instead — see DEPLOY.md.
+  - name: civiclens-db
+    plan: free
+    databaseName: civiclens
+    user: civiclens

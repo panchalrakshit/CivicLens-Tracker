@@ -46,8 +46,50 @@ real values to the repo:
 
 - Free web services sleep after inactivity; the first request after sleep
   can take ~1 minute to wake.
-- SQLite and uploads live on the instance filesystem and reset on
-  redeploy. Demo reports are seeded automatically. For permanent data,
-  attach a Render persistent disk or move to Postgres.
+- Uploads still live on the instance filesystem and reset on redeploy
+  (report rows/accounts now persist in Postgres; uploaded photo files
+  do not). Demo reports are seeded automatically on an empty database.
 - Model accuracy caveats from `docs/MODEL_RESULTS.md` apply to the live
   deployment too.
+
+## Persistent database (accounts survive redeploys)
+
+The backend uses Postgres whenever `DATABASE_URL` is set
+(`postgres://`/`postgresql://` URLs get the psycopg driver automatically)
+and falls back to local SQLite only when it is unset (local dev/tests).
+`GET /api/health` reports `"database": "postgresql"` or `"sqlite"` —
+check that field to confirm which one is live.
+
+`render.yaml` declares a Render Postgres database `civiclens-db` and
+wires its connection string into the backend as `DATABASE_URL`
+(`fromDatabase`). After pushing a blueprint change like this, Render may
+ask you to **sync/approve the blueprint** in the dashboard
+(Blueprints → CivicLens → review changes → Apply) before the database is
+created and the backend redeploys with it.
+
+### ⚠️ Render free Postgres is NOT permanent
+
+Per Render's free-tier docs (checked Dec 2026): free Postgres is
+**1 GB, one per workspace, no backups, and expires 30 days after
+creation** — then a 14-day grace period to upgrade to a paid plan,
+after which Render deletes the database and its data. It survives
+redeploys (unlike SQLite), but do not treat it as forever storage.
+Check the expiry on the database's page in the Render dashboard.
+
+### Truly permanent free option (recommended): Neon or Supabase
+
+1. Create a free Postgres project at neon.tech (or supabase.com).
+2. Copy its connection string.
+3. Render → `civiclens-backend` → **Environment** → set
+   `DATABASE_URL` to that string (manual value overrides the blueprint
+   wiring; if the blueprint re-syncs, remove/rename the `fromDatabase`
+   entry in `render.yaml` so it does not overwrite it).
+4. Redeploy the backend and confirm `/api/health` shows
+   `"database": "postgresql"`.
+
+### Switching databases does not migrate old data
+
+Accounts/reports in the old ephemeral SQLite are **not** copied over.
+After the switch, demo reports re-seed and every user (including you)
+must **create their account once more** — after that it persists across
+redeploys for as long as the Postgres instance itself lives.

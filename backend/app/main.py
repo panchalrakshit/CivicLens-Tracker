@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from . import models
 from .complaint import draft_complaint
 from .config import CLASSES, CORS_ORIGINS, MAX_UPLOAD_MB, UPLOAD_DIR
-from .db import Base, engine, get_db
+from .db import Base, database_dialect, engine, get_db
 from .inference import predict
 from .priority import age_hours, haversine_m, is_overdue, priority_score, sla_hours
 from .auth import (create_token, ensure_admin, hash_password, normalise_identifier,
@@ -39,7 +39,9 @@ def _migrate():
     insp = inspect(engine)
     if "reports" in insp.get_table_names():
         cols = {c["name"] for c in insp.get_columns("reports")}
-        adds = {"ward": "VARCHAR(80) DEFAULT ''", "resolved_at": "DATETIME",
+        # DATETIME is SQLite-only; Postgres needs TIMESTAMP.
+        ts_type = "DATETIME" if engine.dialect.name == "sqlite" else "TIMESTAMP"
+        adds = {"ward": "VARCHAR(80) DEFAULT ''", "resolved_at": ts_type,
                 "reporter_name": "VARCHAR(80) DEFAULT ''", "user_id": "INTEGER"}
         with engine.begin() as conn:
             for name, ddl in adds.items():
@@ -182,7 +184,8 @@ async def read_validated_image(file: UploadFile) -> bytes:
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "service": "civiclens-ahmedabad", "classes": CLASSES}
+    return {"status": "ok", "service": "civiclens-ahmedabad", "classes": CLASSES,
+            "database": database_dialect()}
 
 
 @app.post("/api/auth/register", response_model=AuthOut, status_code=201)
